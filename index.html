@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VKR — Sistem Peningkatan Citra Adaptif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">VKR &middot; Peningkatan Citra</div>
+    <div class="nav-links">
+      <a href="#hero">Overview</a>
+      <a href="#metode">Metode</a>
+      <a href="#detektor">Detektor</a>
+      <a href="#evaluasi">Evaluasi</a>
+      <a href="#demo">Demo</a>
+      <a href="#video">Video</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-line"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Studi Perbandingan</div>
+      <h1>
+        Peningkatan Citra Adaptif<br/>
+        untuk Deteksi Objek<br/>
+        pada <em>Kondisi Gelap</em>
+      </h1>
+      <p class="hero-desc">
+        Membandingkan lima metode peningkatan citra — HE, CLAHE, Gamma, MSR, dan Adaptif — terhadap empat detektor objek modern pada dataset COCO128 yang didegradasi secara sintetis.
+      </p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn btn-dark">Coba Demo</a>
+        <a href="#evaluasi" class="btn btn-outline">Lihat Hasil</a>
+        <a href="#video" class="btn btn-outline">Video Demo</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val">128</div>
+          <div class="hero-stat-label">Citra berlabel COCO128</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">5</div>
+          <div class="hero-stat-label">Metode peningkatan citra</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">4</div>
+          <div class="hero-stat-label">Model detektor objek</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">6+</div>
+          <div class="hero-stat-label">Metrik evaluasi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ============================================================
+     METODE
+============================================================ -->
+<section id="metode">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Metode Peningkatan Citra</div>
+      <h2>Enam kondisi yang dibandingkan</h2>
+      <p>Tiap metode diuji pada 128 citra gelap sintetis (gamma 2.5 &times; 0.7). Klik kartu untuk memilih metode pada demo.</p>
+    </div>
+
+    <div class="methods-layout fade-up">
+      <div class="method-tile active" data-method="gelap">
+        <div class="method-tile-num">00 &mdash; Baseline</div>
+        <div class="method-tile-name">Gelap</div>
+        <div class="method-tile-desc">Tanpa perbaikan — citra hasil degradasi sintetis digunakan langsung sebagai pembanding untuk mengukur penurunan kinerja detektor.</div>
+        <span class="method-tile-tag">Referensi</span>
+      </div>
+      <div class="method-tile" data-method="HE">
+        <div class="method-tile-num">01 &mdash; Global</div>
+        <div class="method-tile-name">Histogram Equalization</div>
+        <div class="method-tile-desc">Penyamaan histogram pada kanal luminans ruang warna YCrCb. Cepat dan sederhana, namun bisa menimbulkan artefak pada daerah terang.</div>
+        <span class="method-tile-tag">HE</span>
+      </div>
+      <div class="method-tile" data-method="CLAHE">
+        <div class="method-tile-num">02 &mdash; Adaptif Lokal</div>
+        <div class="method-tile-name">CLAHE</div>
+        <div class="method-tile-desc">Contrast Limited Adaptive Histogram Equalization pada kanal L (LAB). Membagi citra menjadi tile, membatasi clipLimit agar noise terkontrol.</div>
+        <span class="method-tile-tag">CLAHE</span>
+      </div>
+      <div class="method-tile" data-method="gamma">
+        <div class="method-tile-num">03 &mdash; Parametrik</div>
+        <div class="method-tile-name">Koreksi Gamma</div>
+        <div class="method-tile-desc">Transformasi pangkat I&sup;;(x) = I(x)^g dengan g = 0.4. Nilai &lt;1 mencerahkan secara global, sederhana dan deterministik.</div>
+        <span class="method-tile-tag">Gamma</span>
+      </div>
+      <div class="method-tile" data-method="MSR">
+        <div class="method-tile-num">04 &mdash; Multi-skala</div>
+        <div class="method-tile-name">Multi-Scale Retinex</div>
+        <div class="method-tile-desc">Rata-rata log-domain tiga Gaussian (&sigma; = 15, 80, 200) terinspirasi persepsi visual. Mempertahankan warna dan detail tekstur lebih baik.</div>
+        <span class="method-tile-tag">MSR</span>
+      </div>
+      <div class="method-tile" data-method="adaptif">
+        <div class="method-tile-num">05 &mdash; Otomatis</div>
+        <div class="method-tile-name">Adaptif</div>
+        <div class="method-tile-desc">Memilih metode berdasarkan kecerahan rata-rata: sangat gelap (&lt;50) &rarr; CLAHE+Gamma, redup (&lt;100) &rarr; CLAHE, terang &rarr; asli.</div>
+        <span class="method-tile-tag">Rekomendasi</span>
+      </div>
+    </div>
+
+    <!-- Parameter chart -->
+    <div class="param-card fade-up">
+      <div class="param-card-header">
+        <div>
+          <div class="param-card-title">Analisis Parameter</div>
+          <p class="param-card-desc" id="paramDesc">
+            Nilai gamma lebih kecil = lebih cerah. Nilai 0.4 memberikan mAP50 tertinggi untuk degradasi sintetis yang dipakai dalam eksperimen ini.
+          </p>
+        </div>
+        <select class="param-select" id="paramSelect">
+          <option value="gamma">Gamma (0.3–0.8)</option>
+          <option value="clip">clipLimit CLAHE (1–6)</option>
+        </select>
+      </div>
+      <div class="chart-wrap">
+        <svg class="chart-svg" id="paramChart" viewBox="0 0 500 200" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-line" style="background:#C0562B;"></div>
+          Metode gelap + perbaikan
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background:#3F7A4E;border-top:2px dashed #3F7A4E;height:0;"></div>
+          Citra asli (referensi)
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background:#C0562B;border-top:2px dashed #C0562B;height:0;"></div>
+          Citra gelap (baseline)
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ============================================================
+     DETEKTOR
+============================================================ -->
+<section id="detektor">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Model Detektor</div>
+      <h2>Empat arsitektur yang diuji</h2>
+      <p>Semua detektor menggunakan bobot pretrained COCO. Nilai mAP50 bersifat ilustratif — jalankan notebook untuk nilai aktual.</p>
+    </div>
+
+    <div class="detectors-grid fade-up">
+      <div class="detector-card">
+        <div class="detector-header">
+          <div class="detector-name">YOLOv8n</div>
+          <span class="detector-arch arch-cnn">CNN</span>
+        </div>
+        <div class="detector-metrics">
+          <div>
+            <div class="det-metric-val">0.812</div>
+            <div class="det-metric-label">mAP50 (asli)</div>
+          </div>
+          <div>
+            <div class="det-metric-val" style="color:var(--ink-3)">~1.5 ms</div>
+            <div class="det-metric-label">Inferensi/frame</div>
+          </div>
+        </div>
+        <div class="det-bar">
+          <div class="det-bar-fill" style="width:0%" data-width="81"></div>
+        </div>
+        <div class="detector-footer">
+          <div class="det-tag">Bobot <strong>yolov8n.pt</strong></div>
+          <div class="det-tag">Ketahanan gelap <strong>Sedang</strong></div>
+        </div>
+      </div>
+
+      <div class="detector-card terra">
+        <div class="detector-header">
+          <div class="detector-name">YOLOv8s</div>
+          <span class="detector-arch arch-cnn">CNN</span>
+        </div>
+        <div class="detector-metrics">
+          <div>
+            <div class="det-metric-val">0.851</div>
+            <div class="det-metric-label">mAP50 (asli)</div>
+          </div>
+          <div>
+            <div class="det-metric-val" style="color:var(--ink-3)">~2.8 ms</div>
+            <div class="det-metric-label">Inferensi/frame</div>
+          </div>
+        </div>
+        <div class="det-bar">
+          <div class="det-bar-fill" style="width:0%" data-width="85"></div>
+        </div>
+        <div class="detector-footer">
+          <div class="det-tag">Bobot <strong>yolov8s.pt</strong></div>
+          <div class="det-tag">Ketahanan gelap <strong>Sedang-Tinggi</strong></div>
+        </div>
+      </div>
+
+      <div class="detector-card">
+        <div class="detector-header">
+          <div class="detector-name">YOLO11n</div>
+          <span class="detector-arch arch-cnn">CNN</span>
+        </div>
+        <div class="detector-metrics">
+          <div>
+            <div class="det-metric-val">0.822</div>
+            <div class="det-metric-label">mAP50 (asli)</div>
+          </div>
+          <div>
+            <div class="det-metric-val" style="color:var(--ink-3)">~1.4 ms</div>
+            <div class="det-metric-label">Inferensi/frame</div>
+          </div>
+        </div>
+        <div class="det-bar">
+          <div class="det-bar-fill" style="width:0%" data-width="82"></div>
+        </div>
+        <div class="detector-footer">
+          <div class="det-tag">Bobot <strong>yolo11n.pt</strong></div>
+          <div class="det-tag">Ketahanan gelap <strong>Sedang</strong></div>
+        </div>
+      </div>
+
+      <div class="detector-card terra">
+        <div class="detector-header">
+          <div class="detector-name">RT-DETR-L</div>
+          <span class="detector-arch arch-tfmr">Transformer</span>
+        </div>
+        <div class="detector-metrics">
+          <div>
+            <div class="det-metric-val">0.918</div>
+            <div class="det-metric-label">mAP50 (asli)</div>
+          </div>
+          <div>
+            <div class="det-metric-val" style="color:var(--ink-3)">~12 ms</div>
+            <div class="det-metric-label">Inferensi/frame</div>
+          </div>
+        </div>
+        <div class="det-bar">
+          <div class="det-bar-fill" style="width:0%" data-width="92"></div>
+        </div>
+        <div class="detector-footer">
+          <div class="det-tag">Bobot <strong>rtdetr-l.pt</strong></div>
+          <div class="det-tag">Ketahanan gelap <strong>Tinggi</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ============================================================
+     EVALUASI
+============================================================ -->
+<section id="evaluasi">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Evaluasi &amp; Analisis</div>
+      <h2>Hasil pengujian lintas kondisi</h2>
+      <p>Data ilustratif berbasis estimasi — jalankan notebook Python untuk nilai aktual dari eksperimen nyata.</p>
+    </div>
+
+    <div class="eval-tabs fade-up">
+      <button class="eval-tab active" data-tab="heatmap">Peta Panas mAP50</button>
+      <button class="eval-tab" data-tab="pemulihan">Pemulihan (%)</button>
+      <button class="eval-tab" data-tab="kualitas">PSNR &amp; SSIM</button>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="eval-panel active fade-up" id="eval-heatmap">
+      <div class="heatmap-wrap">
+        <table class="htable">
+          <thead>
+            <tr>
+              <th>Kondisi</th>
+              <th>YOLOv8n</th>
+              <th>YOLOv8s</th>
+              <th>YOLO11n</th>
+              <th>RT-DETR-L</th>
+            </tr>
+          </thead>
+          <tbody id="heatmapBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pemulihan -->
+    <div class="eval-panel fade-up" id="eval-pemulihan">
+      <p style="font-size:13px;color:var(--ink-3);margin-bottom:16px;">
+        Pemulihan (%) = (mAP<sub>metode</sub> &minus; mAP<sub>gelap</sub>) / (mAP<sub>asli</sub> &minus; mAP<sub>gelap</sub>) &times; 100.
+        Nilai 100% berarti kembali setara citra asli.
+      </p>
+      <div class="heatmap-wrap">
+        <table class="htable">
+          <thead>
+            <tr>
+              <th>Metode</th>
+              <th>YOLOv8n</th>
+              <th>YOLOv8s</th>
+              <th>YOLO11n</th>
+              <th>RT-DETR-L</th>
+            </tr>
+          </thead>
+          <tbody id="recoveryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Kualitas -->
+    <div class="eval-panel fade-up" id="eval-kualitas">
+      <p style="font-size:13px;color:var(--ink-3);margin-bottom:16px;">
+        PSNR (dB) dan SSIM tiap metode dibandingkan citra asli. Nilai lebih tinggi = lebih mirip citra asli.
+      </p>
+      <div class="quality-grid" id="qualityGrid"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ============================================================
+     DEMO
+============================================================ -->
+<section id="demo">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Demo Interaktif</div>
+      <h2>Unggah foto dan bandingkan</h2>
+      <p>Pilih metode peningkatan dan detektor, lalu lihat empat panel: asli, hasil peningkatan, deteksi sebelum, dan sesudah perbaikan.</p>
+    </div>
+
+    <!-- Detection zone -->
+    <div class="detection-zone fade-up">
+      <div class="scan-line"></div>
+      <div class="corner c-tl"></div>
+      <div class="corner c-tr"></div>
+      <div class="corner c-bl"></div>
+      <div class="corner c-br"></div>
+
+      <div class="det-zone-header">
+        <div class="live-dot"></div>
+        <div class="det-zone-title">Unit Deteksi Aktif</div>
+        <div class="det-zone-info">YOLOv8n &middot; COCO128</div>
+      </div>
+
+      <div class="det-zone-body">
+        <!-- Controls -->
+        <div class="controls-row">
+          <div class="ctrl-group">
+            <label class="ctrl-label">Metode Peningkatan</label>
+            <select class="ctrl-select" id="demoMetode">
+              <option value="HE">HE</option>
+              <option value="CLAHE" selected>CLAHE</option>
+              <option value="gamma">Gamma</option>
+              <option value="MSR">MSR</option>
+              <option value="adaptif">Adaptif</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label class="ctrl-label">Detektor</label>
+            <select class="ctrl-select" id="demoDetektor">
+              <option value="YOLOv8n" selected>YOLOv8n</option>
+              <option value="YOLOv8s">YOLOv8s</option>
+              <option value="YOLO11n">YOLO11n</option>
+              <option value="RT-DETR-L">RT-DETR-L</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;align-items:flex-end;">
+            <button class="btn btn-terra" id="runDemo">
+              <span class="spinner" id="demoSpinner"></span>
+              <span id="runLabel">Jalankan</span>
+            </button>
+            <button class="btn btn-outline" id="clearDemo">Reset</button>
+          </div>
+        </div>
+
+        <!-- Upload area -->
+        <label class="upload-area" id="uploadArea" for="fileInput">
+          <input type="file" id="fileInput" accept="image/*"/>
+          <div class="upload-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3>Unggah foto</h3>
+          <p>Klik untuk memilih atau seret file ke sini</p>
+          <p style="margin-top:4px;font-size:12px;">JPG &middot; PNG &middot; WEBP &mdash; maks 4 MB</p>
+        </label>
+
+        <!-- Result metrics -->
+        <div class="result-metrics" id="resultMetrics" style="display:none;">
+          <div class="result-metric">
+            <div class="result-metric-val" id="mv-before">—</div>
+            <div class="result-metric-label">Objek Sebelum</div>
+          </div>
+          <div class="result-metric good">
+            <div class="result-metric-val" id="mv-after">—</div>
+            <div class="result-metric-label">Objek Sesudah</div>
+          </div>
+          <div class="result-metric">
+            <div class="result-metric-val" id="mv-metode">—</div>
+            <div class="result-metric-label">Metode</div>
+          </div>
+          <div class="result-metric">
+            <div class="result-metric-val" id="mv-det">—</div>
+            <div class="result-metric-label">Detektor</div>
+          </div>
+        </div>
+
+        <!-- Four panels -->
+        <div class="panel-grid" id="panelGrid" style="display:none;">
+          <div class="panel-item">
+            <div class="panel-label">
+              <div class="panel-num">1</div>
+              <span>Asli (input gelap)</span>
+            </div>
+            <div id="p1">
+              <div class="panel-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="panel-item">
+            <div class="panel-label">
+              <div class="panel-num">2</div>
+              <span>Hasil peningkatan</span>
+            </div>
+            <div id="p2">
+              <div class="panel-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="panel-item">
+            <div class="panel-label" style="border-left:3px solid var(--terra);">
+              <div class="panel-num" style="background:var(--terra);">3</div>
+              <span>Deteksi &mdash; sebelum</span>
+            </div>
+            <div id="p3">
+              <div class="panel-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="4" height="5" rx="1"/><rect x="13" y="9" width="4" height="3" rx="1"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="panel-item">
+            <div class="panel-label" style="border-left:3px solid var(--sage);">
+              <div class="panel-num" style="background:var(--sage);">4</div>
+              <span>Deteksi &mdash; sesudah</span>
+            </div>
+            <div id="p4">
+              <div class="panel-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size:11px;color:var(--ink-3);margin-top:14px;line-height:1.6;">
+          Demo frontend ini mensimulasikan tampilan. Untuk inferensi nyata, jalankan <code>enhacment.py</code> di lingkungan Python dengan Ultralytics.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ============================================================
+     KOLASE
+============================================================ -->
+<section id="kolase">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Kolase Contoh</div>
+      <h2>Perbandingan visual semua metode</h2>
+      <p>Tiap sel merepresentasikan kondisi berbeda pada satu citra yang sama — dari referensi asli hingga lima hasil perbaikan.</p>
+    </div>
+
+    <div class="collage-layout fade-up">
+      <!-- Large: asli -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80&auto=format&fit=crop"
+          alt="Asli"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">Asli (Referensi)</div>
+          <div class="collage-sub">Citra tidak terdegradasi</div>
+        </div>
+      </div>
+      <!-- Gelap -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=60&auto=format&fit=crop"
+          alt="Gelap"
+          style="filter:brightness(.28) contrast(1.1);"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">Gelap (Baseline)</div>
+          <div class="collage-sub">Degradasi sintetis &gamma; 2.5 &times; 0.7</div>
+        </div>
+      </div>
+      <!-- HE -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=60&auto=format&fit=crop"
+          alt="HE"
+          style="filter:brightness(.4) contrast(2.0);"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">HE</div>
+          <div class="collage-sub">Histogram Equalization</div>
+        </div>
+      </div>
+      <!-- CLAHE -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=60&auto=format&fit=crop"
+          alt="CLAHE"
+          style="filter:brightness(.55) contrast(1.6) saturate(1.1);"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">CLAHE</div>
+          <div class="collage-sub">Contrast Limited AHE</div>
+        </div>
+      </div>
+      <!-- Gamma -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=60&auto=format&fit=crop"
+          alt="Gamma"
+          style="filter:brightness(.75) contrast(1.2);"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">Gamma</div>
+          <div class="collage-sub">Koreksi gamma g = 0.4</div>
+        </div>
+      </div>
+      <!-- MSR -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=60&auto=format&fit=crop"
+          alt="MSR"
+          style="filter:brightness(.65) contrast(1.4) saturate(1.3);"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">MSR</div>
+          <div class="collage-sub">Multi-Scale Retinex</div>
+        </div>
+      </div>
+      <!-- Adaptif -->
+      <div class="collage-cell">
+        <img
+          src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=600&q=60&auto=format&fit=crop"
+          alt="Adaptif"
+          style="filter:brightness(.8) contrast(1.3) saturate(1.15);"
+          loading="lazy"
+        />
+        <div class="collage-overlay">
+          <div class="collage-label">Adaptif</div>
+          <div class="collage-sub">Pemilihan metode otomatis</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider"/>
+
+<!-- ============================================================
+     VIDEO
+============================================================ -->
+<section id="video">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-tag">Video Demo</div>
+      <h2>Sebelum vs. Sesudah &mdash; real-time</h2>
+      <p>Split kiri/kanan: deteksi pada video gelap tanpa perbaikan vs. setelah peningkatan adaptif. Penghitung orang ditampilkan di tiap sisi.</p>
+    </div>
+
+    <div class="detection-zone fade-up">
+      <div class="scan-line"></div>
+      <div class="corner c-tl"></div>
+      <div class="corner c-tr"></div>
+      <div class="corner c-bl"></div>
+      <div class="corner c-br"></div>
+
+      <div class="det-zone-header">
+        <div class="live-dot"></div>
+        <div class="det-zone-title">Deteksi Video &mdash; Person Class 0</div>
+        <div class="det-zone-info">YOLOv8n &middot; COCO128</div>
+      </div>
+
+      <div class="det-zone-body">
+        <!-- Video player -->
+        <div class="video-wrap" id="videoContainer">
+          <div class="video-empty">
+            <div class="video-play">
+              <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+            </div>
+            <p>Unggah video di bawah atau gunakan video sintetis</p>
+          </div>
+          <div class="video-side-labels">
+            <div class="video-side-label">Tanpa Perbaikan</div>
+            <div class="video-side-label">Adaptif</div>
+          </div>
+        </div>
+
+        <!-- Upload video -->
+        <label class="upload-area" id="videoUploadArea" for="videoInput" style="margin-top:16px;">
+          <input type="file" id="videoInput" accept="video/*"/>
+          <div class="upload-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </div>
+          <h3>Unggah video gelap</h3>
+          <p>Klik atau seret file video ke sini</p>
+          <p style="margin-top:4px;font-size:12px;">MP4 &middot; MOV &middot; AVI &mdash; maks 50 MB</p>
+        </label>
+
+        <!-- Person counters -->
+        <div class="person-counters">
+          <div class="person-counter">
+            <div class="person-counter-val" id="cntBefore">—</div>
+            <div class="person-counter-label">Orang &mdash; Tanpa Perbaikan</div>
+          </div>
+          <div class="person-counter better">
+            <div class="person-counter-val" id="cntAfter">—</div>
+            <div class="person-counter-label">Orang &mdash; Sesudah Adaptif</div>
+          </div>
+          <div class="person-counter diff">
+            <div class="person-counter-val" id="cntDiff">—</div>
+            <div class="person-counter-label">Selisih Deteksi</div>
+          </div>
+        </div>
+
+        <p style="font-size:11px;color:var(--ink-3);margin-top:14px;line-height:1.6;">
+          Pemrosesan video nyata (ffmpeg + OpenCV) dijalankan di Python. UI ini menampilkan pratinjau dan mensimulasikan penghitung.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="footer-simple">
+    <span>VKR &middot; Sistem Peningkatan Citra Adaptif &middot; Dataset: coco128 via Ultralytics &middot; Foto: Unsplash</span>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
